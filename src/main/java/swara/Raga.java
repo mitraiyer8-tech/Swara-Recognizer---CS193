@@ -1,6 +1,8 @@
 package swara;
 
 import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
 
 /**
  * One raga: its name and the ascending (arohanam) and descending
@@ -27,6 +29,20 @@ public final class Raga {
     //avarohanama - scale going DOWN
     public List<Swara> avarohanam() {
         return avarohanam;
+    }
+    
+      //Every pitch the raga uses, going up or down. Pitches (not names) are
+      //used so that typing G1 still matches a raga written with R2.
+     
+    public Set<Integer> pitches() {
+        Set<Integer> pitches = new TreeSet<>();
+        for (Swara swara : arohanam) {
+            pitches.add(swara.semitone());
+        }
+        for (Swara swara : avarohanam) {
+            pitches.add(swara.semitone());
+        }
+        return pitches;
     }
 
     //turns lists of notes back into test
