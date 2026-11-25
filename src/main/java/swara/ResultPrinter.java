@@ -1,0 +1,37 @@
+package swara;
+
+import java.io.PrintStream;
+import java.util.List;
+
+// Formats ranked matches as a small table for the terminal
+final class ResultPrinter {
+    private static final int MATCHES_SHOWN = 5;
+    private static final String ROW_FORMAT = "%2s  %-24s %-16s %4s  %s%n";
+
+    private final PrintStream out;
+
+    ResultPrinter(PrintStream out) {
+        this.out = out;
+    }
+
+    void printMatches(List<Swara> typed, List<MatchResult> ranked) {
+        out.println("You played: " + Raga.formatNotes(typed));
+        out.println();
+        out.printf(ROW_FORMAT, "#", "Raga", "Type", "Fit", "Raga notes played");
+        for (int rank = 1; rank <= Math.min(MATCHES_SHOWN, ranked.size()); rank++) {
+            MatchResult result = ranked.get(rank - 1);
+            out.printf(ROW_FORMAT, rank, result.raga().name(), result.raga().type(),
+                    result.fitPercent() + "%",
+                    result.matchedNotes() + " of " + result.ragaNotes());
+        }
+
+        MatchResult best = ranked.get(0);
+        out.println();
+        if (best.fit() < 1.0) {
+            out.println("No raga contains every note you played - check for a wrong note.");
+        }
+        out.println("Best match: " + best.raga().name());
+        out.println("  Arohanam:   " + Raga.formatNotes(best.raga().arohanam()));
+        out.println("  Avarohanam: " + Raga.formatNotes(best.raga().avarohanam()));
+    }
+}

@@ -44,6 +44,10 @@ public final class Raga {
         }
         return pitches;
     }
+        // short description for result tables, e.g. "melakarta 15". */
+    public String type() {
+        return "melakarta " + melakarta;
+    }
 
     //turns lists of notes back into test
     static String formatNotes(List<Swara> swaras) {
