@@ -34,10 +34,20 @@ final class ResultPrinter {
         if (tied > 1) {
             out.println(tied + " ragas fit these notes equally well - play more notes to narrow it down.");
         }
-        out.println("Best match: " + best.raga().name());
-        out.println("  Arohanam:   " + Raga.formatNotes(best.raga().arohanam()));
-        out.println("  Avarohanam: " + Raga.formatNotes(best.raga().avarohanam()));
+        out.print("Best match: ");
+        printRaga(best.raga());
     }
+
+    // Shared by the results table and --lookup so a raga always prints the same way
+    void printRaga(Raga raga) {
+        out.println(raga.name() + " (" + raga.type() + ")");
+        if (!raga.aliases().isEmpty()) {
+            out.println("  Also called: " + String.join(", ", raga.aliases()));
+        }
+        out.println("  Arohanam:   " + Raga.formatNotes(raga.arohanam()));
+        out.println("  Avarohanam: " + Raga.formatNotes(raga.avarohanam()));
+    }
+
     private static int countTiedWithBest(List<MatchResult> ranked) {
         MatchResult best = ranked.get(0);
         int tied = 0;
