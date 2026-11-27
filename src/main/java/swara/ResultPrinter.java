@@ -30,8 +30,22 @@ final class ResultPrinter {
         if (best.fit() < 1.0) {
             out.println("No raga contains every note you played - check for a wrong note.");
         }
+        int tied = countTiedWithBest(ranked);
+        if (tied > 1) {
+            out.println(tied + " ragas fit these notes equally well - play more notes to narrow it down.");
+        }
         out.println("Best match: " + best.raga().name());
         out.println("  Arohanam:   " + Raga.formatNotes(best.raga().arohanam()));
         out.println("  Avarohanam: " + Raga.formatNotes(best.raga().avarohanam()));
+    }
+    private static int countTiedWithBest(List<MatchResult> ranked) {
+        MatchResult best = ranked.get(0);
+        int tied = 0;
+        for (MatchResult result : ranked) {
+            if (result.fit() == best.fit() && result.coverage() == best.coverage()) {
+                tied++;
+            }
+        }
+        return tied;
     }
 }
