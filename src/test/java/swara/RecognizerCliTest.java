@@ -61,4 +61,22 @@ public class RecognizerCliTest {
         run("", "S", "R2", "G3", "P");
         assertTrue(output().contains("equally well"));
     }
+
+    @Test
+    public void lookupPrintsTheRagasNotes() {
+        assertEquals(RecognizerCli.EXIT_OK, run("", "--lookup", "Kalyani"));
+        assertTrue(output().contains("Mechakalyani (melakarta 65)"));
+        assertTrue(output().contains("S R2 G3 M2 P D2 N3 S"));
+    }
+
+    @Test
+    public void lookupOfUnknownNameFailsGracefully() {
+        assertEquals(RecognizerCli.EXIT_BAD_INPUT, run("", "--lookup", "Kharahara"));
+        assertTrue(errors().contains("Did you mean: Kharaharapriya?"));
+    }
+
+    @Test
+    public void lookupWithoutNameIsAnError() {
+        assertEquals(RecognizerCli.EXIT_BAD_INPUT, run("", "--lookup"));
+    }
 }

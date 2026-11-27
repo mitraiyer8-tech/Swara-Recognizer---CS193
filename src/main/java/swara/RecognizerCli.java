@@ -3,7 +3,9 @@ package swara;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.PrintStream;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 /**
@@ -16,6 +18,9 @@ public final class RecognizerCli {
 
     private static final Set<String> QUIT_WORDS = Set.of("q", "quit", "exit");
 
+    private static final int SUGGESTIONS_SHOWN = 5;
+
+    private final RagaDatabase database;
     private final RagaMatcher matcher;
     private final BufferedReader in;
     private final PrintStream out;
@@ -23,6 +28,7 @@ public final class RecognizerCli {
     private final ResultPrinter printer;
 
     public RecognizerCli(RagaDatabase database, BufferedReader in, PrintStream out, PrintStream err) {
+        this.database = database;
         this.matcher = new RagaMatcher(database.all());
         this.in = in;
         this.out = out;
@@ -35,11 +41,37 @@ public final class RecognizerCli {
         if (args.length == 0) {
             return runInteractive();
         }
-        if (args[0].equals("-h") || args[0].equals("--help")) {
-            printUsage();
+        String[] rest = Arrays.copyOfRange(args, 1, args.length);
+        switch (args[0]) {
+            case "-h", "--help" -> {
+                printUsage();
+                return EXIT_OK;
+            }
+            case "--lookup" -> {
+                return lookUp(String.join(" ", rest));
+            }
+            default -> {
+                return recognize(String.join(" ", args)) ? EXIT_OK : EXIT_BAD_INPUT;
+            }
+        }
+    }
+
+    private int lookUp(String name) {
+        if (name.isBlank()) {
+            err.println("Error: --lookup needs a raga name, e.g. --lookup Kalyani");
+            return EXIT_BAD_INPUT;
+        }
+        Optional<Raga> raga = database.findByName(name);
+        if (raga.isPresent()) {
+            printer.printRaga(raga.get());
             return EXIT_OK;
         }
-        return recognize(String.join(" ", args)) ? EXIT_OK : EXIT_BAD_INPUT;
+        err.println("Error: no raga named '" + name + "'");
+        List<String> suggestions = database.suggestionsFor(name, SUGGESTIONS_SHOWN);
+        if (!suggestions.isEmpty()) {
+            err.println("Did you mean: " + String.join(", ", suggestions) + "?");
+        }
+        return EXIT_BAD_INPUT;
     }
 
     private int runInteractive() {
@@ -83,6 +115,7 @@ public final class RecognizerCli {
         out.println("Usage:");
         out.println("  java -jar target/swara-recognizer.jar                 interactive prompt");
         out.println("  java -jar target/swara-recognizer.jar S R2 G3 M1 P    recognize one scale");
+        out.println("  java -jar target/swara-recognizer.jar --lookup NAME   show a raga's notes");
         out.println();
         out.println("Swaras: S, R1-R3, G1-G3, M1-M2, P, D1-D3, N1-N3 (any case, spaces or commas)");
     }

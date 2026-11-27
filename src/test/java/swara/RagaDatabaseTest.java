@@ -25,7 +25,7 @@ public class RagaDatabaseTest {
     }
 
     /**
-     * the JSON was typed from a chart, so check every melakarta against the
+     * The JSON was typed from a chart, so check every melakarta against the
      * rule that generates them: 1-36 use M1 and 37-72 use M2; within each
      * half, blocks of six (chakras) fix R/G and the position in the block
      * fixes D/N.
@@ -69,5 +69,27 @@ public class RagaDatabaseTest {
     @Test
     public void emptyFileIsReported() {
         assertThrows(RagaDataException.class, () -> RagaDatabase.load(new StringReader("")));
+    }
+
+    @Test
+    public void findsRagaIgnoringCaseAndSpaces() {
+        Raga raga = RagaDatabase.loadBundled().findByName("maya malava gowla").orElseThrow();
+        assertEquals(15, (int) raga.melakarta());
+    }
+
+    @Test
+    public void findsRagaByAlias() {
+        RagaDatabase database = RagaDatabase.loadBundled();
+        assertEquals("Mechakalyani", database.findByName("Kalyani").orElseThrow().name());
+        assertEquals("Dheerasankarabharanam",
+                database.findByName("Shankarabharanam").orElseThrow().name());
+    }
+
+    @Test
+    public void unknownNameIsEmptyWithSuggestions() {
+        RagaDatabase database = RagaDatabase.loadBundled();
+        assertTrue(database.findByName("Kharahara").isEmpty());
+        assertTrue(database.suggestionsFor("Kharahara", 5).contains("Kharaharapriya"));
+        assertTrue(database.findByName("  ").isEmpty());
     }
 }
