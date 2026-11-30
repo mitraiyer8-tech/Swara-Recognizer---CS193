@@ -14,6 +14,8 @@ public class Main {
         } catch (RagaDataException e) {
             System.err.println("Error loading ragas: " + e.getMessage());
             System.exit(EXIT_DATA_ERROR);
+            // Never reached, but without it the compiler says database
+            // might be unassigned on the next line.
             return;
         }
         BufferedReader in = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8));

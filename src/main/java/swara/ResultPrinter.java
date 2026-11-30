@@ -48,6 +48,8 @@ final class ResultPrinter {
         out.println("  Avarohanam: " + Raga.formatNotes(raga.avarohanam()));
     }
 
+    // Comparing doubles with == is normally risky, but tied results come
+    // from identical divisions (e.g. 4/7 and 4/7), so they are exactly equal.
     private static int countTiedWithBest(List<MatchResult> ranked) {
         MatchResult best = ranked.get(0);
         int tied = 0;

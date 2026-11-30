@@ -13,7 +13,8 @@ public final class RagaMatcher {
      * Fit alone gives lots of ties: with only a few notes typed, many ragas
      * contain all of them. Coverage breaks those ties in favour of the raga
      * whose notes were mostly played, i.e. the smallest scale that still
-     * explains the input.
+     * explains the input. Sorting by name last keeps the order the same on
+     * every run, so output and tests are predictable.
      */
     private static final Comparator<MatchResult> BEST_FIRST =
             Comparator.comparingDouble(MatchResult::fit).reversed()
@@ -39,6 +40,8 @@ public final class RagaMatcher {
         List<MatchResult> results = new ArrayList<>();
         for (Raga raga : ragas) {
             Set<Integer> ragaPitches = raga.pitches();
+            // retainAll changes the set it is called on, so work on a copy;
+            // typedPitches is needed again for the next raga.
             Set<Integer> shared = new HashSet<>(typedPitches);
             shared.retainAll(ragaPitches);
             results.add(new MatchResult(raga, shared.size(), typedPitches.size(), ragaPitches.size()));

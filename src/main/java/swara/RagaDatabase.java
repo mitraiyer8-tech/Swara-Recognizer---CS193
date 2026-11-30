@@ -31,6 +31,8 @@ public final class RagaDatabase {
         return load(new InputStreamReader(stream, StandardCharsets.UTF_8));
     }
 
+    // Separate from loadBundled so tests can pass in small JSON strings
+    // instead of needing a real file.
     public static RagaDatabase load(Reader json) {
         RagaFile file;
         try {
@@ -38,6 +40,7 @@ public final class RagaDatabase {
         } catch (JsonParseException e) {
             throw new RagaDataException("ragas.json is not valid JSON: " + e.getMessage(), e);
         }
+        // Gson returns null (instead of throwing) for an empty file.
         if (file == null || file.ragas == null || file.ragas.isEmpty()) {
             throw new RagaDataException("ragas.json contains no ragas");
         }

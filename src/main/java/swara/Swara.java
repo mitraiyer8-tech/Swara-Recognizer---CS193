@@ -31,7 +31,7 @@ public enum Swara {
     }
 
     /**
-     * turns one typed input such as "r2" or "P" into a swara
+     * Turns one typed input such as "r2" or "P" into a swara.
      *
      * @throws IllegalArgumentException if the token isn't a valid swara name, e.g. "R" or "X1"
      */
@@ -47,15 +47,18 @@ public enum Swara {
         }
     }
 
-    //  users can input at bare swara "R" instead of a specific note "R2" so it
-    // gets a specific hint instead of a generic "unknown swara" message
+    // People sing notes without the number ("Sa Ri Ga"), so typing a bare "R"
+    // instead of "R2" is the most common mistake. It gets a specific hint
+    // instead of a generic "unknown swara" message.
     private static String explainBadToken(String original, String cleaned) {
-        if (cleaned.length() == 1 && "RGDN".contains(cleaned)) { 
+        if (cleaned.length() == 1 && "RGDN".contains(cleaned)) {
             return "'" + original + "' needs a variant number, e.g. "
                     + cleaned + "1, " + cleaned + "2 or " + cleaned + "3";
         }
+        // M gets its own message because it has only two versions; the
+        // R/G/D/N message above would wrongly suggest an M3.
         if (cleaned.equals("M")) {
-            return "'M' needs a variant number: M1 or M2"; //this tells users to enter a specific note rather than a bare note without specification
+            return "'M' needs a variant number: M1 or M2";
         }
         return "'" + original + "' is not a swara. Use S, R1-R3, G1-G3, M1-M2, P, D1-D3, N1-N3";
     }

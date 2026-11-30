@@ -78,6 +78,8 @@ public final class RecognizerCli {
         out.println("Swara Recognizer - type swaras (e.g. S R2 G3 M1 P D2 N3 S), or q to quit.");
         while (true) {
             out.print("swaras> ");
+            // print() without a newline may sit in a buffer; flush so the
+            // prompt shows before the program waits for input.
             out.flush();
             String line;
             try {
@@ -92,6 +94,8 @@ public final class RecognizerCli {
                 return EXIT_OK;
             }
             if (!line.isBlank()) {
+                // The result is ignored on purpose: a bad line just shows its
+                // error and the prompt comes back.
                 recognize(line);
                 out.println();
             }
